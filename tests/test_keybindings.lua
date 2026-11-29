@@ -129,7 +129,7 @@ for key, expected in pairs(existing) do
 	end
 end
 
-assert(rex_bindings["ctrl+k"].action == "session.switch")
+assert(not rex_bindings["ctrl+k"], "ctrl+k belongs to Neovim split focus; switch sessions with ctrl+b>s")
 assert(rex_bindings["ctrl+b>ctrl+b"].action == "pane.send_key")
 assert(rex_bindings["ctrl+b>ctrl+b"].args.key == "ctrl+b")
 assert(rex_bindings["shift+cmd+enter"].args.direction == "auto")
@@ -141,7 +141,7 @@ local count = 0
 for _ in pairs(rex_bindings) do
 	count = count + 1
 end
-assert(count == 54, "unexpected Rex binding count: " .. count)
+assert(count == 53, "unexpected Rex binding count: " .. count)
 
 -- Custom actions: each key names an action init.lua's modules registered.
 local custom = {

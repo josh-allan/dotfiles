@@ -64,7 +64,6 @@ local bindings = {
 	{ "shift+cmd+enter", "pane.split", { direction = "auto" } },
 	{ "alt+\\", "pane.split", { direction = "right" } },
 	{ "alt+-", "pane.split", { direction = "down" } },
-	{ "ctrl+k", "session.switch" },
 	{ "ctrl+b>'", "scratch_shell" },
 	{ "ctrl+b>g", "lazygit_float" },
 	{ "ctrl+b>[", "scrollback_float" },
