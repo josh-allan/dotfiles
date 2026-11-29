@@ -36,3 +36,15 @@ def test_cmd_h_hide_is_suppressed_only_outside_rex() -> None:
         }
     ]
     assert "to" not in manipulator
+
+
+def test_caps_lock_is_escape_on_both_platforms() -> None:
+    config = json.loads(KARABINER.read_text())
+    profile = next(p for p in config["profiles"] if p.get("selected"))
+    assert {
+        "from": {"key_code": "caps_lock"},
+        "to": [{"key_code": "escape"}],
+    } in profile["simple_modifications"]
+
+    hyprland = (REPO / "home/dot_config/hypr/hyprland.lua").read_text()
+    assert 'kb_options = "caps:escape"' in hyprland

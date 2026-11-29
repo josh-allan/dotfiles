@@ -61,6 +61,7 @@ hl.config({
 hl.config({
 	input = {
 		kb_layout = "us",
+		kb_options = "caps:escape",
 		natural_scroll = true,
 		sensitivity = 0,
 		touchpad = {
