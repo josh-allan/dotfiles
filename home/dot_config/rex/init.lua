@@ -7,3 +7,5 @@ for _, binding in ipairs(require("keybinds")) do
 end
 require("floats").setup()
 require("attention").setup()
+require("resize").setup()
+require("resume").setup()
