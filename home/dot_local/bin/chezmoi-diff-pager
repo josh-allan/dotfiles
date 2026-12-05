@@ -62,7 +62,7 @@ stage() {
 }
 
 earlier_diffs() {
-	rex block ls -s "$REX_SESSION" --json | jq -r --arg self "$REX_BLOCK" --arg label "$label" '
+	rex block ls -s "$REX_BLOCK" --json | jq -r --arg self "$REX_BLOCK" --arg label "$label" '
 		.blocks as $blocks | ($blocks[] | select(.block_id == $self) | .window_id) as $window |
 		$blocks[] | select(.window_id == $window and .label == $label) | .block_id'
 }
