@@ -134,7 +134,6 @@ class Rig:
             "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
             "TMPDIR": str(self.scratch),
             "CHEZMOI_DEST_DIR": str(self.home),
-            "REX_SESSION": "session:chezmoi",
             "REX_BLOCK": "block:chezmoi",
         }
         self.chezmoi: subprocess.Popen[bytes] | None = None
