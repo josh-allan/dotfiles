@@ -7,4 +7,4 @@ set -euo pipefail
 
 cd {{ .chezmoi.workingTree | quote }}
 mise install
-mise exec -- python3 scripts/install-packages.py
+mise exec -- python3 scripts/install-packages.py{{ if .work }} --skip-personal{{ end }}

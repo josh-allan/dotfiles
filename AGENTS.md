@@ -92,7 +92,8 @@ Python runs on mise's pinned interpreter (`mise exec -- python3`), never the sys
 
 `packages/packages.json` holds `tools` and `apps`. Fields are documented in
 `packages/schema.json` (`platforms`, `brew`, `pacman`, `dnf`, `aur`, `copr`,
-`flatpak`, `cask`, `tap`, `arch`). A tool lives in `mise.toml` **or** `packages.json`,
+`flatpak`, `cask`, `tap`, `arch`, `personal`). Entries marked `personal` are skipped on the
+`work` host (`install-packages.py --skip-personal`). A tool lives in `mise.toml` **or** `packages.json`,
 never both (`tests/test_mise.py`). Edits rerun the packages script on the next apply.
 
 ---
