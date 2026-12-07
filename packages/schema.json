@@ -87,6 +87,11 @@
           "type": "string",
           "description": "Homebrew tap to enable before installing (macOS only)."
         },
+        "personal": {
+          "type": "boolean",
+          "default": false,
+          "description": "Personal machines only: install-packages.py --skip-personal (passed on the work Mac) leaves it out."
+        },
         "arch": {
           "type": "array",
           "description": "CPU architectures this package supports. Defaults to all arches if omitted. Use ['x86_64'] to exclude from aarch64 (Asahi).",

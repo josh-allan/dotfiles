@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Reads packages.json and installs packages for the current platform.
-Usage: python3 install-packages.py [--platform macos|arch] [--dry-run]
+Usage: python3 install-packages.py [--platform macos|arch|fedora] [--dry-run] [--skip-personal]
 """
 import json
 import os
@@ -202,6 +202,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--platform", choices=["macos", "arch", "fedora"])
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--skip-personal", action="store_true",
+                        help="leave out entries marked personal (the work Mac)")
     args = parser.parse_args()
 
     plat = args.platform or detect_platform()
@@ -214,6 +216,9 @@ def main():
     data = load_packages()
     tools = data.get("tools", [])
     apps = data.get("apps", [])
+    if args.skip_personal:
+        tools = [t for t in tools if not t.get("personal", False)]
+        apps = [a for a in apps if not a.get("personal", False)]
 
     if plat == "macos":
         install_macos(tools, apps, args.dry_run)
