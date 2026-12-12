@@ -217,7 +217,6 @@ alias brew='env PATH="${PATH//$(pyenv root)\/shims:/}" brew'
 #zprof
 
 
-alias claude-mem='bun "$HOME/.claude/plugins/cache/thedotmack/claude-mem/12.2.0/scripts/worker-service.cjs"'
 
 # Keep last: zoxide checks that nothing after its init replaces the cd hook or PATH.
 # Skipped in Claude Code shells: their snapshot copies zoxide's cd but not its chpwd hook,
