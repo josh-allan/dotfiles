@@ -49,6 +49,7 @@ local bindings = {
 	{ "ctrl+;", "pane.zoom" },
 	{ "cmd+;", "pane.zoom" },
 	{ "cmd+'", "pane.float" },
+	{ "cmd+s", "client.sidebar.toggle" },
 	{ "ctrl+b>n", "client.tab.next" },
 	{ "ctrl+alt+n", "client.tab.next" },
 	{ "ctrl+tab", "client.tab.next" },
