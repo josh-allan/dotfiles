@@ -1,5 +1,12 @@
 local navigation = dofile(os.getenv("HOME") .. "/.config/keymaps/navigation.lua")
 
+-- The leader enters a one-shot "leader" mode, so Rex shows its full key hints panel at
+-- once (a key sequence shows only a collapsed hint). A cmd key costs no terminal key.
+-- Exclusive: a key the mode does not bind is dropped instead of typed into the pane.
+-- macOS's Spotlight shortcut must be off for Rex to receive cmd+space.
+local LEADER = "cmd+space"
+rex.mode("leader", { exclusive = true })
+
 local function is_neovim(process)
 	return process.name == "nvim"
 		or process.argv0 == "nvim"
@@ -28,49 +35,49 @@ local function focus_or_pass(direction)
 end
 
 local bindings = {
-	{ "ctrl+b>h", "pane.focus", { direction = "left" } },
+	{ LEADER, "client.mode.enter", { name = "leader", once = true } },
+	{ "leader/h", "pane.focus", { direction = "left" } },
 	{ "ctrl+alt+h", "pane.focus", { direction = "left" } },
-	{ "ctrl+b>j", "pane.focus", { direction = "down" } },
+	{ "leader/j", "pane.focus", { direction = "down" } },
 	{ "ctrl+alt+j", "pane.focus", { direction = "down" } },
-	{ "ctrl+b>k", "pane.focus", { direction = "up" } },
+	{ "leader/k", "pane.focus", { direction = "up" } },
 	{ "ctrl+alt+k", "pane.focus", { direction = "up" } },
-	{ "ctrl+b>l", "pane.focus", { direction = "right" } },
+	{ "leader/l", "pane.focus", { direction = "right" } },
 	{ "ctrl+alt+l", "pane.focus", { direction = "right" } },
-	{ "ctrl+b>c", "client.tab.new" },
+	{ "leader/c", "client.tab.new" },
 	{ "ctrl+alt+c", "client.tab.new" },
-	{ "ctrl+b>v", "pane.split", { direction = "right" } },
+	{ "leader/v", "pane.split", { direction = "right" } },
 	{ "ctrl+alt+d", "pane.split", { direction = "right" } },
-	{ "ctrl+b>-", "pane.split", { direction = "down" } },
+	{ "leader/-", "pane.split", { direction = "down" } },
 	{ "ctrl+alt+shift+d", "pane.split", { direction = "down" } },
-	{ "ctrl+b>f", "pane.float" },
-	{ "ctrl+b>a", "pane.split", { direction = "auto" } },
-	{ "ctrl+b>z", "pane.zoom" },
+	{ "leader/f", "pane.float" },
+	{ "leader/a", "pane.split", { direction = "auto" } },
+	{ "leader/z", "pane.zoom" },
 	{ "ctrl+alt+z", "pane.zoom" },
 	{ "ctrl+;", "pane.zoom" },
 	{ "cmd+;", "pane.zoom" },
 	{ "cmd+'", "pane.float" },
 	{ "cmd+s", "client.sidebar.toggle" },
-	{ "ctrl+b>n", "client.tab.next" },
+	{ "leader/n", "client.tab.next" },
 	{ "ctrl+alt+n", "client.tab.next" },
 	{ "ctrl+tab", "client.tab.next" },
-	{ "ctrl+b>p", "client.tab.previous" },
+	{ "leader/p", "client.tab.previous" },
 	{ "ctrl+alt+b", "client.tab.previous" },
 	{ "ctrl+shift+tab", "client.tab.previous" },
-	{ "ctrl+b>shift+n", "session.next" },
-	{ "ctrl+b>shift+p", "session.previous" },
-	{ "ctrl+b>s", "session.switch" },
+	{ "leader/shift+n", "session.next" },
+	{ "leader/shift+p", "session.previous" },
+	{ "leader/s", "session.switch" },
 	{ "ctrl+alt+[", "session.previous" },
 	{ "ctrl+alt+]", "session.next" },
-	{ "ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" } },
 	{ "shift+cmd+enter", "pane.split", { direction = "auto" } },
 	{ "alt+\\", "pane.split", { direction = "right" } },
 	{ "alt+-", "pane.split", { direction = "down" } },
-	{ "ctrl+b>'", "scratch_shell" },
-	{ "ctrl+b>g", "lazygit_float" },
-	{ "ctrl+b>[", "scrollback_float" },
-	{ "ctrl+b>e", "files_float" },
-	{ "ctrl+b>u", "attention_next" },
-	{ "ctrl+b>shift+u", "attention_previous" },
+	{ "leader/'", "scratch_shell" },
+	{ "leader/g", "lazygit_float" },
+	{ "leader/[", "scrollback_float" },
+	{ "leader/e", "files_float" },
+	{ "leader/u", "attention_next" },
+	{ "leader/shift+u", "attention_previous" },
 }
 
 -- The switcher, palette and activity lists open with the caret in their filter, so bare
@@ -83,7 +90,7 @@ end
 for _, binding in ipairs(navigation) do
 	table.insert(bindings, { "cmd+" .. binding.key, focus_or_pass(binding.direction) })
 	table.insert(bindings, { "ctrl+alt+" .. binding.direction, "pane.move", { direction = binding.direction } })
-	table.insert(bindings, { "ctrl+b>shift+" .. binding.key, "pane.move." .. binding.direction })
+	table.insert(bindings, { "leader/shift+" .. binding.key, "pane.move." .. binding.direction })
 end
 
 return bindings

@@ -1,5 +1,5 @@
--- Resize mode: ctrl+b>r enters it, then hjkl or the arrows resize the focused pane until
--- Escape or Enter. Unlike a one-shot ctrl+b binding, the keys repeat.
+-- Resize mode: leader then r enters it, then hjkl or the arrows resize the focused pane
+-- until Escape or Enter. Unlike the one-shot leader mode, the keys repeat.
 local navigation = dofile(os.getenv("HOME") .. "/.config/keymaps/navigation.lua")
 
 local M = {}
@@ -10,7 +10,7 @@ local BIG_STEP = 15
 function M.setup()
 	-- Exclusive, so a key meant for resizing never types into the terminal.
 	rex.mode("resize", { exclusive = true })
-	rex.bind("ctrl+b>r", "client.mode.enter", { name = "resize" })
+	rex.bind("leader/r", "client.mode.enter", { name = "resize" })
 
 	for _, nav in ipairs(navigation) do
 		for _, key in ipairs({ nav.key, nav.direction }) do

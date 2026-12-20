@@ -28,9 +28,12 @@ local process_error
 local focus_calls = {}
 local focus_result = { revision = 7 }
 local new_layers = {}
+local rex_modes = {}
 rex = {
 	-- Config-load calls from resize.lua and resume.lua; this test checks bindings only.
-	mode = function() end,
+	mode = function(name, options)
+		rex_modes[name] = options
+	end,
 	set = function() end,
 	match = { any = {}, under = function() end },
 	bind = function(key, action, ...)
@@ -92,7 +95,7 @@ for key, direction in pairs(directions) do
 	assert(focus.wrap == false, "Rex focus must not wrap: " .. key)
 	assert(#focus_calls == before + 1, "Rex must focus at most once: " .. key)
 
-	for _, prefix in ipairs({ "ctrl+b>", "ctrl+alt+" }) do
+	for _, prefix in ipairs({ "leader/", "ctrl+alt+" }) do
 		local previous = assert(rex_bindings[prefix .. key], "missing existing focus: " .. prefix .. key)
 		assert(previous.action == "pane.focus" and previous.args.direction == direction)
 	end
@@ -107,31 +110,31 @@ assert(#focus_calls == focus_count, "an unknown foreground process must not trig
 process_error = nil
 
 local existing = {
-	["ctrl+b>c"] = { "client.tab.new" },
+	["leader/c"] = { "client.tab.new" },
 	["ctrl+alt+c"] = { "client.tab.new" },
-	["ctrl+b>v"] = { "pane.split", "right" },
+	["leader/v"] = { "pane.split", "right" },
 	["ctrl+alt+d"] = { "pane.split", "right" },
-	["ctrl+b>-"] = { "pane.split", "down" },
+	["leader/-"] = { "pane.split", "down" },
 	["ctrl+alt+shift+d"] = { "pane.split", "down" },
-	["ctrl+b>z"] = { "pane.zoom" },
+	["leader/z"] = { "pane.zoom" },
 	["ctrl+alt+z"] = { "pane.zoom" },
-	["ctrl+b>f"] = { "pane.float" },
-	["ctrl+b>a"] = { "pane.split", "auto" },
-	["ctrl+b>s"] = { "session.switch" },
-	["ctrl+b>shift+n"] = { "session.next" },
-	["ctrl+b>shift+p"] = { "session.previous" },
-	["ctrl+b>shift+h"] = { "pane.move.left" },
-	["ctrl+b>shift+j"] = { "pane.move.down" },
-	["ctrl+b>shift+k"] = { "pane.move.up" },
-	["ctrl+b>shift+l"] = { "pane.move.right" },
+	["leader/f"] = { "pane.float" },
+	["leader/a"] = { "pane.split", "auto" },
+	["leader/s"] = { "session.switch" },
+	["leader/shift+n"] = { "session.next" },
+	["leader/shift+p"] = { "session.previous" },
+	["leader/shift+h"] = { "pane.move.left" },
+	["leader/shift+j"] = { "pane.move.down" },
+	["leader/shift+k"] = { "pane.move.up" },
+	["leader/shift+l"] = { "pane.move.right" },
 	["ctrl+;"] = { "pane.zoom" },
 	["cmd+;"] = { "pane.zoom" },
 	["cmd+'"] = { "pane.float" },
 	["ctrl+tab"] = { "client.tab.next" },
 	["ctrl+shift+tab"] = { "client.tab.previous" },
-	["ctrl+b>n"] = { "client.tab.next" },
+	["leader/n"] = { "client.tab.next" },
 	["ctrl+alt+n"] = { "client.tab.next" },
-	["ctrl+b>p"] = { "client.tab.previous" },
+	["leader/p"] = { "client.tab.previous" },
 	["ctrl+alt+b"] = { "client.tab.previous" },
 	["ctrl+alt+["] = { "session.previous" },
 	["ctrl+alt+]"] = { "session.next" },
@@ -144,9 +147,13 @@ for key, expected in pairs(existing) do
 	end
 end
 
-assert(not rex_bindings["ctrl+k"], "ctrl+k belongs to Neovim split focus; switch sessions with ctrl+b>s")
-assert(rex_bindings["ctrl+b>ctrl+b"].action == "pane.send_key")
-assert(rex_bindings["ctrl+b>ctrl+b"].args.key == "ctrl+b")
+assert(not rex_bindings["ctrl+k"], "ctrl+k belongs to Neovim split focus; switch sessions with <leader>s")
+-- The leader is a one-shot mode rather than a sequence: a mode shows its full key hints
+-- panel at once, where a sequence shows a collapsed hint.
+local leader = assert(rex_bindings["cmd+space"], "missing leader key")
+assert(leader.action == "client.mode.enter" and leader.args.name == "leader", "cmd+space must enter the leader mode")
+assert(leader.args.once == true, "the leader mode must end after one binding")
+assert(rex_modes.leader and rex_modes.leader.exclusive, "unbound keys must not type while the leader is pending")
 assert(rex_bindings["shift+cmd+enter"].args.direction == "auto")
 assert(rex_bindings["alt+\\"].action == "pane.split")
 assert(rex_bindings["alt+\\"].args.direction == "right")
@@ -157,15 +164,19 @@ for _ in pairs(rex_bindings) do
 	count = count + 1
 end
 assert(count == 80, "unexpected Rex binding count: " .. count)
+assert(rex_bindings["leader/r"].action == "client.mode.enter", "resize mode must enter from <leader>r")
+for key in pairs(rex_bindings) do
+	assert(not key:find(">", 1, true), "leader bindings belong in the leader mode, not a sequence: " .. key)
+end
 
 -- Custom actions: each key names an action init.lua's modules registered.
 local custom = {
-	["ctrl+b>'"] = "scratch_shell",
-	["ctrl+b>g"] = "lazygit_float",
-	["ctrl+b>["] = "scrollback_float",
-	["ctrl+b>e"] = "files_float",
-	["ctrl+b>u"] = "attention_next",
-	["ctrl+b>shift+u"] = "attention_previous",
+	["leader/'"] = "scratch_shell",
+	["leader/g"] = "lazygit_float",
+	["leader/["] = "scrollback_float",
+	["leader/e"] = "files_float",
+	["leader/u"] = "attention_next",
+	["leader/shift+u"] = "attention_previous",
 }
 for key, action in pairs(custom) do
 	assert(rex_bindings[key] and rex_bindings[key].action == action, "missing custom binding: " .. key)
