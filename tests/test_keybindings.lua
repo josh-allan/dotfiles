@@ -145,7 +145,7 @@ local count = 0
 for _ in pairs(rex_bindings) do
 	count = count + 1
 end
-assert(count == 73, "unexpected Rex binding count: " .. count)
+assert(count == 79, "unexpected Rex binding count: " .. count)
 
 -- Custom actions: each key names an action init.lua's modules registered.
 local custom = {
@@ -158,6 +158,15 @@ local custom = {
 for key, action in pairs(custom) do
 	assert(rex_bindings[key] and rex_bindings[key].action == action, "missing custom binding: " .. key)
 	assert(rex_actions[action], "binding to an unregistered action: " .. action)
+end
+
+-- List modes: ctrl+j/k move the highlight; bare j/k stay free for typing in the filter.
+for _, mode in ipairs({ "switcher", "palette", "activity" }) do
+	for key, action in pairs({ ["ctrl+j"] = "client.list.next", ["ctrl+k"] = "client.list.previous" }) do
+		local binding = assert(rex_bindings[mode .. "/" .. key], "missing list binding: " .. mode .. "/" .. key)
+		assert(binding.action == action, "wrong list action: " .. mode .. "/" .. key)
+	end
+	assert(not rex_bindings[mode .. "/j"], "bare j must type into the " .. mode .. " filter")
 end
 
 local function dispatcher(name)

@@ -72,6 +72,13 @@ local bindings = {
 	{ "ctrl+b>shift+u", "attention_previous" },
 }
 
+-- The switcher, palette and activity lists open with the caret in their filter, so bare
+-- j/k would type; ctrl+j/k move the highlight instead.
+for _, mode in ipairs({ "switcher", "palette", "activity" }) do
+	table.insert(bindings, { mode .. "/ctrl+j", "client.list.next" })
+	table.insert(bindings, { mode .. "/ctrl+k", "client.list.previous" })
+end
+
 for _, binding in ipairs(navigation) do
 	table.insert(bindings, { "cmd+" .. binding.key, focus_or_pass(binding.direction) })
 	table.insert(bindings, { "ctrl+alt+" .. binding.direction, "pane.move", { direction = binding.direction } })
