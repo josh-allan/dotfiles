@@ -27,6 +27,7 @@ local current_process = { foreground = { name = "nvim" } }
 local process_error
 local focus_calls = {}
 local focus_result = { revision = 7 }
+local new_layers = {}
 rex = {
 	-- Config-load calls from resize.lua and resume.lua; this test checks bindings only.
 	mode = function() end,
@@ -44,6 +45,9 @@ rex = {
 	block = {
 		call = function(creator, method, args)
 			assert(creator == "com.superlogical.terminal")
+			if method == "pwd" then
+				return { pwd = "file://host/Users/me/my%20project" }
+			end
 			assert(method == "process")
 			assert(args.block_id == "block:test")
 			if process_error then
@@ -56,6 +60,13 @@ rex = {
 		focus_direction = function(args)
 			table.insert(focus_calls, args)
 			return focus_result
+		end,
+		view = function()
+			return { windows = { { layers = { { kind = "tiled", blocks = { { block_id = "block:test" } } } } } } }
+		end,
+		new_layer = function(args)
+			table.insert(new_layers, args)
+			return {}
 		end,
 	},
 }
@@ -145,13 +156,14 @@ local count = 0
 for _ in pairs(rex_bindings) do
 	count = count + 1
 end
-assert(count == 79, "unexpected Rex binding count: " .. count)
+assert(count == 80, "unexpected Rex binding count: " .. count)
 
 -- Custom actions: each key names an action init.lua's modules registered.
 local custom = {
 	["ctrl+b>'"] = "scratch_shell",
 	["ctrl+b>g"] = "lazygit_float",
 	["ctrl+b>["] = "scrollback_float",
+	["ctrl+b>e"] = "files_float",
 	["ctrl+b>u"] = "attention_next",
 	["ctrl+b>shift+u"] = "attention_previous",
 }
@@ -168,6 +180,19 @@ for _, mode in ipairs({ "switcher", "palette", "activity" }) do
 	end
 	assert(not rex_bindings[mode .. "/j"], "bare j must type into the " .. mode .. " filter")
 end
+
+-- The files float runs neo-tree in nvim, so a chosen file opens in nvim, rooted in the
+-- focused shell's folder.
+rex_actions.files_float.run({ session_id = "session:test", block_id = "block:test" })
+local files = assert(new_layers[#new_layers], "files float opened no layer")
+assert(files.layout.block.flavor == "com.superlogical.terminal.shell", "files float must be a terminal")
+assert(files.layout.block.label == "files")
+assert(files.layout.block.options.cwd == "/Users/me/my project", "files float must open in the shell's folder")
+local command = table.concat(files.layout.block.options.command, " ")
+assert(
+	command == "nvim -c Neotree position=current -c nnoremap <buffer> q <cmd>qa<cr>",
+	"files float must run neo-tree, with q quitting nvim: " .. command
+)
 
 local function dispatcher(name)
 	return function(args)

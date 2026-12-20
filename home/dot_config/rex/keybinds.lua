@@ -68,6 +68,7 @@ local bindings = {
 	{ "ctrl+b>'", "scratch_shell" },
 	{ "ctrl+b>g", "lazygit_float" },
 	{ "ctrl+b>[", "scrollback_float" },
+	{ "ctrl+b>e", "files_float" },
 	{ "ctrl+b>u", "attention_next" },
 	{ "ctrl+b>shift+u", "attention_previous" },
 }

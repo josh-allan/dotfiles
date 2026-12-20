@@ -1,6 +1,7 @@
--- Floating terminals over the current window: a scratch shell, lazygit, and the focused
--- block's scrollback in a read-only nvim. Pressing a float's key again hides it (its
--- program keeps running) and the next press brings it back.
+-- Floating terminals over the current window: a scratch shell, lazygit and neo-tree, each
+-- in the focused shell's folder, and the focused block's scrollback in a read-only nvim.
+-- Pressing a float's key again hides it (its program keeps running) and the next press
+-- brings it back.
 
 local M = {}
 
@@ -9,6 +10,14 @@ local TERMINAL = "com.superlogical.terminal"
 local FLOATS = {
 	scratch = { label = "scratch", bounds = { 0.1, 0.1, 0.8, 0.7 } },
 	lazygit = { label = "lazygit", bounds = { 0.04, 0.04, 0.92, 0.92 }, command = { "lazygit" } },
+	-- Neo-tree in the float's own window, so a chosen file opens in that nvim. q on the
+	-- tree quits nvim, closing the float; the map is on the tree buffer only, and qa
+	-- refuses while a file has unsaved changes.
+	files = {
+		label = "files",
+		bounds = { 0.1, 0.1, 0.8, 0.7 },
+		command = { "nvim", "-c", "Neotree position=current", "-c", "nnoremap <buffer> q <cmd>qa<cr>" },
+	},
 }
 
 local SCROLLBACK_LABEL = "scrollback"
@@ -116,6 +125,14 @@ function M.setup()
 		title = "Scrollback in nvim",
 		category = "Pane",
 		run = toggle_scrollback,
+	})
+	rex.action({
+		name = "files_float",
+		title = "File Browser",
+		category = "Pane",
+		run = function(ctx)
+			toggle(ctx, FLOATS.files)
+		end,
 	})
 end
 
