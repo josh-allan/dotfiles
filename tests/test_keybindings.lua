@@ -28,6 +28,10 @@ local process_error
 local focus_calls = {}
 local focus_result = { revision = 7 }
 rex = {
+	-- Config-load calls from resize.lua and resume.lua; this test checks bindings only.
+	mode = function() end,
+	set = function() end,
+	match = { any = {}, under = function() end },
 	bind = function(key, action, ...)
 		assert(not rex_bindings[key], "duplicate Rex binding: " .. key)
 		rex_bindings[key] = { action = action, args = (...), argument_count = select("#", ...) }
@@ -141,7 +145,7 @@ local count = 0
 for _ in pairs(rex_bindings) do
 	count = count + 1
 end
-assert(count == 53, "unexpected Rex binding count: " .. count)
+assert(count == 73, "unexpected Rex binding count: " .. count)
 
 -- Custom actions: each key names an action init.lua's modules registered.
 local custom = {
