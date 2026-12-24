@@ -1,4 +1,3 @@
 function fetch
-    set -gx upstream $(git branch | sed -n '/\* /s///p')
-    git fetch && git pull origin {$upstream}
+    git pull origin (git branch --show-current)
 end
