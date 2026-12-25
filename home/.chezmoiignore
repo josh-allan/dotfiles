@@ -30,6 +30,8 @@ Library/LaunchAgents/com.josh.rex-done-chime.plist
 {{ if or (ne .chezmoi.os "darwin") .work -}}
 Library/LaunchAgents/com.josh.podman-cleanup.plist
 .local/bin/podman-cleanup
+Library/LaunchAgents/com.josh.worktree-purge.plist
+.local/bin/worktree-purge
 {{- end }}
 
 {{ if not .sunshine -}}

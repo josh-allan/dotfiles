@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Removes git worktrees whose pull request is merged; run weekly by launchd.
+# Keeps any worktree that is locked, in use, or holds work found nowhere else.
+# Usage: worktree-purge [--dry-run]
+set -euo pipefail
+PATH="$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH:/usr/sbin"
+
+dry_run=false
+case "${1:-}" in
+"") ;;
+--dry-run) dry_run=true ;;
+*)
+	echo "usage: worktree-purge [--dry-run]" >&2
+	exit 2
+	;;
+esac
+
+# Ignored paths a build or install recreates. Anything else ignored (secrets, docs/)
+# may be the only copy, and git deletes ignored files without asking.
+rebuildable='(^|/)(node_modules|dist|build|bin|target|coverage|\.output|\.wxt|\.expo|\.venv|__pycache__|\.pytest_cache|\.ruff_cache|\.mypy_cache|test-results|playwright-report|perf-results|\.DS_Store)(/|$)'
+
+log() { echo "$(date '+%F %T') worktree-purge: $*"; }
+
+in_use() {
+	local dir
+	while IFS= read -r dir; do
+		[[ $dir == "$1" || $dir == "$1"/* ]] && return 0
+	done <<<"$open_dirs"
+	return 1
+}
+
+# Prints why a worktree must stay, or nothing if it can go.
+keep_reason() {
+	local path=$1 branch=$2 locked=$3 changes ignored merged head
+	[[ $locked == false ]] || { echo "locked"; return; }
+	[[ -n $branch ]] || { echo "not on a branch"; return; }
+	if in_use "$path"; then
+		echo "in use"
+		return
+	fi
+	changes=$(git -C "$path" status --porcelain) || { echo "git status failed"; return; }
+	[[ -z $changes ]] || { echo "uncommitted changes"; return; }
+	ignored=$(git -C "$path" status --porcelain --ignored) || { echo "git status failed"; return; }
+	ignored=$(grep -vE "$rebuildable" <<<"${ignored//!! /}" || true)
+	[[ -z $ignored ]] || { echo "ignored files: $(tr '\n' ' ' <<<"$ignored")"; return; }
+	head=$(git -C "$path" rev-parse HEAD) || { echo "no commits"; return; }
+	# Squash merges leave no trace in git history, so ask GitHub.
+	merged=$(cd "$path" && gh pr list --state merged --head "$branch" --json headRefOid --jq '.[].headRefOid' 2>/dev/null) ||
+		{ echo "could not ask GitHub"; return; }
+	grep -qxF "$head" <<<"$merged" || echo "no merged pull request ends at its last commit"
+}
+
+consider() {
+	local repo=$1 path=$2 branch=$3 locked=$4 reason
+	[[ -d $path ]] || return 0
+	reason=$(keep_reason "$path" "$branch" "$locked")
+	if [[ -n $reason ]]; then
+		log "kept $path: $reason"
+	elif $dry_run; then
+		log "would remove $path"
+	elif git -C "$repo" worktree remove "$path"; then
+		log "removed $path"
+	else
+		log "kept $path: git refused to remove it"
+	fi
+}
+
+# Without the list of folders in use, nothing is safe to remove.
+open_dirs=$(lsof -w -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' || true)
+if [[ -z $open_dirs ]]; then
+	log "skipped; could not list the folders in use"
+	exit 1
+fi
+
+while IFS= read -r git_dir; do
+	repo=${git_dir%/.git}
+	path="" branch="" locked=false
+	# The first entry is the main checkout; a blank line ends each entry.
+	while IFS= read -r line; do
+		case "$line" in
+		"worktree "*) path=${line#worktree } ;;
+		"branch refs/heads/"*) branch=${line#branch refs/heads/} ;;
+		locked*) locked=true ;;
+		"")
+			consider "$repo" "$path" "$branch" "$locked" </dev/null
+			path="" branch="" locked=false
+			;;
+		esac
+	done < <(git -C "$repo" worktree list --porcelain | sed '1,/^$/d')
+done < <(find "$HOME/dev" "$HOME/.dotfiles" -maxdepth 3 -name node_modules -prune -o -type d -name .git -print 2>/dev/null)
+log "done"
