@@ -1,0 +1,12 @@
+{{- if and (get . "snapper") (eq .chezmoi.os "linux") -}}
+#!/usr/bin/env bash
+# Reruns when the snapper setup changes:
+# setup-snapper.sh {{ include (joinPath .chezmoi.workingTree "scripts/setup-snapper.sh") | sha256sum }}
+{{- range (glob (joinPath .chezmoi.workingTree "system/snapper/**")) }}
+{{-   if not (stat .).isDir }}
+# {{ . }} {{ include . | sha256sum }}
+{{-   end }}
+{{- end }}
+set -euo pipefail
+{{ joinPath .chezmoi.workingTree "scripts/setup-snapper.sh" | quote }}
+{{ end -}}
