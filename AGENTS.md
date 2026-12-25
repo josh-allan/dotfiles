@@ -15,7 +15,7 @@ chezmoi source, applied after this one; its conventions live in `private/AGENTS.
 | `home/.chezmoiignore` | Gating by `.chezmoi.os` and host flags |
 | `home/.chezmoiexternal.toml.tmpl` | git-repo externals (nvim config, go-git) |
 | `home/.chezmoidata/theme.toml` | Single colour source (terminal, UI and syntax roles) for Ghostty, Rex, fish, bat/delta (`.chezmoitemplates/tmTheme.tmpl`) and Neovim; btop/fzf/lazygit/eza follow the terminal palette |
-| `home/.chezmoiscripts/` | `run_` scripts: git hooks path, packages, system files, gpg import, 45: Zen profile links, 46: Vesktop links, `private/` pull and apply; 60–63: Rex settings, config reload, terminfo, skill setup (see `.chezmoitemplates/rex-bin.sh`); 64: loads the Rex done-chime launch agent |
+| `home/.chezmoiscripts/` | `run_` scripts: git hooks path, packages, system files, gpg import, 45: Zen profile links, 46: Vesktop links, `private/` pull and apply; 60–63: Rex settings, config reload, terminfo, skill setup (see `.chezmoitemplates/rex-bin.sh`); 64: loads the Rex done-chime launch agent; 66: loads the weekly Podman cleanup agent (personal Macs) |
 | `home/.linked/` | Directories linked whole via `symlink_` templates (chezmoi ignores dot-dirs in the source) (karabiner, zen) |
 | `system/linux/`, `system/asahi/` | System files, deployed with `scripts/deploy-system-files.sh` |
 | `packages/packages.json` + `packages/schema.json` | Platform packages and their field reference |

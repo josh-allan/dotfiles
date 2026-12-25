@@ -1,0 +1,19 @@
+{{- if and (eq .chezmoi.os "darwin") (not .work) -}}
+#!/usr/bin/env bash
+# (Re)loads the weekly Podman cleanup agent when it changes. Hash:
+# agent {{ includeTemplate "Library/LaunchAgents/com.josh.podman-cleanup.plist.tmpl" . | sha256sum }}
+set -euo pipefail
+
+label=com.josh.podman-cleanup
+service="gui/$(id -u)/$label"
+
+if launchctl print "$service" >/dev/null 2>&1; then
+	launchctl bootout "$service"
+	# bootout returns before launchd releases the label; bootstrap fails until it does.
+	for _ in {1..50}; do
+		launchctl print "$service" >/dev/null 2>&1 || break
+		sleep 0.1
+	done
+fi
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$label.plist"
+{{- end }}

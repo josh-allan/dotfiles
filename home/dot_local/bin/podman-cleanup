@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Clears build and test leftovers from the local Podman VM; run weekly by launchd.
+# Tagged images and named volumes (dev databases) stay. The 24 h limit protects
+# anything a build or test is using now.
+set -euo pipefail
+PATH="/opt/podman/bin:/opt/homebrew/bin:$PATH"
+
+log() { echo "$(date '+%F %T') podman-cleanup: $*"; }
+
+if ! command -v podman >/dev/null; then
+	log "skipped; Podman is not installed"
+	exit 0
+fi
+if [[ $(podman machine inspect --format '{{.State}}' 2>/dev/null) != running ]]; then
+	log "skipped; the Podman VM is not running"
+	exit 0
+fi
+
+podman system prune --force --filter until=24h >/dev/null
+podman volume prune --force --filter until=24h >/dev/null
+# Hands the freed blocks back to macOS.
+podman machine ssh 'sudo fstrim /var'
+log "done; VM disk $(podman machine ssh 'df -h --output=pcent,avail /var | tail -1' | awk '{print $1 " used, " $2 " free"}')"

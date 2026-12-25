@@ -27,6 +27,11 @@
 Library/LaunchAgents/com.josh.rex-done-chime.plist
 {{- end }}
 
+{{ if or (ne .chezmoi.os "darwin") .work -}}
+Library/LaunchAgents/com.josh.podman-cleanup.plist
+.local/bin/podman-cleanup
+{{- end }}
+
 {{ if not .sunshine -}}
 .config/sunshine
 .config/systemd/user/Sunshine.service
