@@ -118,6 +118,14 @@ def test_fedora_uses_the_dnf5_actions_plugin(tmp_path: Path) -> None:
     assert actions.read_text() == (REPO / "system/snapper/snapper.actions").read_text()
 
 
+def test_dnf_snapshots_use_the_number_cleanup_algorithm() -> None:
+    # snap-pac marks its pairs for number cleanup; without it dnf pairs are never pruned.
+    text = (REPO / "system/snapper/snapper.actions").read_text()
+    creates = [line for line in text.splitlines() if "snapper\\ create" in line]
+    assert len(creates) == 2
+    assert all("--cleanup-algorithm\\ number" in line for line in creates)
+
+
 def test_rerun_skips_create_config_and_reapplies_settings(tmp_path: Path) -> None:
     env, _, log = fake_host(tmp_path, "arch", existing=("root", "home"))
     assert run(env).returncode == 0
