@@ -9,6 +9,7 @@
 
 {{ if ne .chezmoi.os "linux" -}}
 .config/environment.d
+.config/fish/public_user/functions/failed.fish
 .config/fuzzel
 .config/greetd
 .config/gtk-3.0

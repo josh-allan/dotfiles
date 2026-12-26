@@ -6,6 +6,9 @@ abbr find fd # a better find
 abbr ga 'git add .'
 abbr gc 'git commit -m'
 abbr gcob 'git checkout -b'
+abbr jerr 'journalctl -b -p err'
+abbr jf 'journalctl -f -u'
+abbr ju 'journalctl -e -u'
 abbr k kubectl
 abbr mkdir 'mkdir -p'
 abbr sdn 'shutdown now'
