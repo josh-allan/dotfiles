@@ -33,7 +33,7 @@ Templates check flags, never host names:
 |------|---------|
 | `work` / `opVault` | Work Mac; 1Password vault `Work` or `Personal` |
 | `asahi`, `sunshine`, `hyprHost` | Linux host variants (hypr `host.*` selection, system files) |
-| `server` | Arch server (`everythingcomputer`): group-writable umask |
+| `server` | Arch server (`everythingcomputer`): group-writable umask. Its system files belong to the homelab repo (`mise run install-units` there) |
 | `linger` | Enable `loginctl enable-linger` |
 | `snapper` | Run `scripts/setup-snapper.sh`: snapper `root` and `home` configs, timers, package-transaction snapshots |
 | `oled` | OLED display: Wayle bar overlays windows (`wayle-autohide` hides it, started from `hosts/josh-desktop.lua`) |
