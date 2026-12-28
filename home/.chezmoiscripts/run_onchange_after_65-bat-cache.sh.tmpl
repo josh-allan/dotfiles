@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# bat (and delta through it) only sees themes after its cache is rebuilt. Reruns when the
-# theme data or the shared TextMate template changes:
+# bat (and delta through it) only sees themes after its cache is rebuilt, and a new version can
+# reject an old cache. Reruns when the theme data, the shared TextMate template or bat's version changes:
 # {{ .theme | toJson | sha256sum }} {{ include ".chezmoitemplates/tmTheme.tmpl" | sha256sum }}
+# {{ output "sh" "-c" "bat --version 2>/dev/null || true" | trim }}
 set -euo pipefail
 
 if command -v bat >/dev/null 2>&1; then

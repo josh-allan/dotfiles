@@ -19,7 +19,8 @@ chezmoi source, applied after this one; its conventions live in `private/AGENTS.
 | `home/.linked/` | Directories linked whole via `symlink_` templates (chezmoi ignores dot-dirs in the source) (karabiner, zen) |
 | `system/linux/`, `system/asahi/` | System files, deployed with `scripts/deploy-system-files.sh` |
 | `packages/packages.json` + `packages/schema.json` | Platform packages and their field reference |
-| `mise.toml` | Portable CLI tools and `mise run` tasks |
+| `mise.toml` | `mise run` tasks and the CLI tools this repo needs |
+| `home/dot_config/mise/config.toml` | Global mise config: CLI tools used in every directory |
 | `private/` | Second chezmoi source (gitignored); see `private/AGENTS.md` |
 
 ---
@@ -95,7 +96,7 @@ Python runs on mise's pinned interpreter (`mise exec -- python3`), never the sys
 `packages/schema.json` (`platforms`, `brew`, `pacman`, `dnf`, `aur`, `copr`,
 `flatpak`, `cask`, `tap`, `arch`, `personal`, `server`). Entries marked `personal` are skipped on the
 `work` host (`install-packages.py --skip-personal`). On the server (`--server`), `server: only`
-entries are added and `server: skip` entries left out. A tool lives in `mise.toml` **or** `packages.json`,
+entries are added and `server: skip` entries left out. A tool lives in a mise config **or** `packages.json`,
 never both (`tests/test_mise.py`). Edits rerun the packages script on the next apply.
 
 ---

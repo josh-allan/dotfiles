@@ -1,31 +1,17 @@
-# Portable CLI tools. System/GUI packages and personal-only tools live in packages.json.
+# CLI tools for this repo; the ones used everywhere live in home/dot_config/mise/config.toml.
+# System/GUI packages and personal-only tools live in packages.json.
 # btop and eza stay in packages.json: their GitHub releases ship no macOS assets.
 # Registry audit: docs/plans/2026-07-20-mise-installer.md
 
 [tools]
-ast-grep = "latest"
-bat = "latest"
 biome = "latest"
-delta = "latest"           # packages.json name: git-delta
-direnv = "latest"
-fd = "latest"
-fzf = "latest"
-gh = "latest"
 golangci-lint = "latest"
-jq = "latest"
-lazygit = "latest"
-neovim = "latest"
-opencode = "latest"
 pnpm = "latest"
 prettier = "latest"
-ripgrep = "latest"
 ruff = "latest"
-rust = "latest"
 shellcheck = "latest"
 tree-sitter = "latest"     # packages.json name: tree-sitter-cli
 yarn = "latest"
-zoxide = "latest"
-"npm:fish-lsp" = "latest"
 
 [tasks.install-tools]
 description = "Install portable CLI tools via mise"

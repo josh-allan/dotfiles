@@ -51,7 +51,6 @@ bindkey '^[[B' down-line-or-beginning-search
 
 # ALIASES:
 
-alias cat='bat' #extended cat functionality
 alias cdd='cd ../'
 alias cddd='cd ../../'
 alias cls='clear' #linux clear screen functionality
