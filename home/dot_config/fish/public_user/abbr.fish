@@ -1,6 +1,12 @@
 abbr ash "jak atlas ssh"
 abbr cat bat # a better cat
 abbr cls clear
+abbr cm chezmoi
+abbr cma 'chezmoi apply'
+abbr cmd 'chezmoi diff'
+abbr cmi 'chezmoi init'
+abbr cms 'chezmoi status'
+abbr cmu 'chezmoi update'
 abbr dex 'docker exec -it'
 abbr dl 'docker logs -f'
 abbr drm 'docker rm -f'
