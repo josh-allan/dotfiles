@@ -7,16 +7,13 @@ set -euo pipefail
 # Normally invoked via `mise run install-apps` or `mise run bootstrap`.
 # Usage:
 #   ./scripts/install-deps.sh              # bootstrap + all packages
-#   ./scripts/install-deps.sh --system     # also install the legacy Arch base package set (Arch only)
 #   ./scripts/install-deps.sh --dry-run    # preview package installs without running them
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_SYSTEM=false
 DRY_RUN=false
 
 for arg in "$@"; do
     case "$arg" in
-        --system)      INSTALL_SYSTEM=true ;;
         --dry-run)     DRY_RUN=true ;;
     esac
 done
@@ -160,61 +157,20 @@ ensure_op() {
 
 install_packages() {
     log_info "Installing packages from packages.json..."
-    local dry_run_flag=""
-    $DRY_RUN && dry_run_flag="--dry-run"
+    local flags=()
+    if $DRY_RUN; then flags+=(--dry-run); fi
+    # The chezmoi server flag does not exist yet during bootstrap, so go by host name.
+    if [[ "$(uname -n)" == everythingcomputer ]]; then flags+=(--server); fi
     # install-packages.py takes macos|arch|fedora, not the generic linux OS_TYPE;
     # omit --platform so its own detection picks arch vs archarm vs fedora correctly.
     # Pinned explicitly: during bootstrap the global mise config (which pins python)
     # isn't linked yet, and bare python3 would be the OS's interpreter.
     if [[ "$OS_TYPE" == "macos" ]]; then
-        mise exec python@3.15 -- python3 "$SCRIPT_DIR/install-packages.py" --platform macos $dry_run_flag
+        mise exec python@3.15 -- python3 "$SCRIPT_DIR/install-packages.py" --platform macos ${flags[@]+"${flags[@]}"}
     else
-        mise exec python@3.15 -- python3 "$SCRIPT_DIR/install-packages.py" $dry_run_flag
+        mise exec python@3.15 -- python3 "$SCRIPT_DIR/install-packages.py" ${flags[@]+"${flags[@]}"}
     fi
     log_success "Packages installed"
-}
-
-
-install_system_packages() {
-    log_info "Installing Arch system packages..."
-    local pkgs=(
-        acpi alsa-utils android-tools arandr autoconf automake autorandr
-        base bison blueman bluez bluez-tools bluez-utils btrfs-progs
-        cmake code cpio debugedit dhcpcd dmenu docker docker-compose
-        dosfstools efibootmgr fakeroot feh firefox flatpak flameshot flex
-        font-manager fuzzel gcc gimp gnome-screenshot gobject-introspection
-        grim greetd grub-btrfs gscreenshot hwinfo ipython iwd kitty
-        lightdm lightdm-gtk-greeter lightdm-slick-greeter
-        lightdm-webkit-theme-litarvan lightdm-webkit2-greeter
-        linux linux-firmware m4 make man-db meson mlocate neofetch
-        net-tools netstat-nat networkmanager ninja noto-fonts noto-fonts-cjk
-        noto-fonts-emoji npm openssh partclone parted patch pavucontrol
-        pax-utils pipewire pipewire-alsa pipewire-pulse pkgconf polybar
-        power-profiles-daemon pulseaudio pulseaudio-alsa
-        python python-pyqt5 python-pyqt5-3d python-pyqt5-chart
-        python-pyqt5-datavisualization python-pyqt5-networkauth
-        python-pyqt5-purchasing python-pyqt5-webengine
-        qutebrowser ranger rofi rsync rxvt-unicode sddm signal-desktop
-        slurp sof-firmware sudo sway swaybg swayidle syncthing
-        telegram-desktop tlp tor torbrowser-launcher tree ttf-dejavu
-        ttf-font-awesome ttf-iosevka-nerd typescript unzip vi vim vlc
-        waybar wireplumber wl-clipboard xautolock xclip xf86-video-vesa
-        xfce4-screenshooter xorg-bdftopcf xorg-docs xorg-font-util
-        xorg-fonts-100dpi xorg-fonts-75dpi xorg-iceauth xorg-mkfontscale
-        xorg-server xorg-server-devel xorg-server-xephyr xorg-server-xnest
-        xorg-server-xvfb xorg-sessreg xorg-smproxy xorg-x11perf
-        xorg-xbacklight xorg-xcmsdb xorg-xcursorgen xorg-xdriinfo xorg-xev
-        xorg-xgamma xorg-xhost xorg-xinit xorg-xinput xorg-xkbevd xorg-xkbutils
-        xorg-xkill xorg-xlsatoms xorg-xlsclients xorg-xpr xorg-xrefresh
-        xorg-xsetroot xorg-xvinfo xorg-xwayland xorg-xwd xorg-xwininfo
-        xorg-xwud xterm zsh
-    )
-    if $DRY_RUN; then
-        log_info "(dry-run) would install ${#pkgs[@]} system packages via pacman"
-        return
-    fi
-    sudo pacman -S --needed --noconfirm "${pkgs[@]}"
-    log_success "System packages installed"
 }
 
 log_info "Checking dotfiles dependencies..."
@@ -230,13 +186,5 @@ ensure_jq
 ensure_op
 
 install_packages
-
-if $INSTALL_SYSTEM; then
-    if [[ "$PKG_MGR" == "pacman" ]]; then
-        install_system_packages
-    else
-        log_warn "--system installs the legacy Arch base set (pacman only); skipping"
-    fi
-fi
 
 log_success "Done. Run 'mise run bootstrap' (or chezmoi init --source ~/.dotfiles --apply) to apply dotfiles."
