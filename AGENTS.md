@@ -124,6 +124,7 @@ never both (`tests/test_mise.py`). Edits rerun the packages script on the next a
 - `tests/test_vesktop_links.py`: `uvx pytest tests/test_vesktop_links.py` (runs the Vesktop link script against a fake HOME)
 - `tests/test_fish_prompt.py`: `uvx pytest tests/test_fish_prompt.py` (runs the fish prompt functions with `fish --no-config` against a fake HOME and throwaway repos, plus pty tests of the async diffstat and the vi mode caret)
 - `tests/test_agent.py`: `uvx pytest tests/test_agent.py` (runs the `agent` fish function against fake `launchctl`/`systemctl`)
+- `tests/test_apk.py`: `uvx pytest tests/test_apk.py` (runs the `apk` fish function against a fake `adb`)
 - `tests/test_failed.py`: `uvx pytest tests/test_failed.py` (runs the `failed` fish function against fake `systemctl`/`journalctl`)
 - `tests/test_bdmigrate.py`: `uvx pytest tests/test_bdmigrate.py` (runs the `bdmigrate` fish function against a fake `bd`)
 - `tests/test_rnvim.py`: `uvx pytest tests/test_rnvim.py` (runs the `rnvim` fish function against a fake `ssh`)
