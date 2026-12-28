@@ -1,10 +1,13 @@
 """One theme file, home/.chezmoidata/theme.toml, sets every themed tool's colours."""
 
+import os
 import plistlib
 import re
 import subprocess
 import tomllib
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 HOME = REPO / "home"
@@ -173,6 +176,17 @@ def test_bat_and_delta_select_the_theme(tmp_path: Path) -> None:
     script = render(".chezmoiscripts/run_onchange_after_65-bat-cache.sh.tmpl", tmp_path)
     assert "bat cache --build" in script
     assert len(re.findall(r"\b[0-9a-f]{64}\b", script)) == 2, "hashes of the theme data and the shared template"
+
+
+def test_bat_cache_script_changes_with_bats_version(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bat = tmp_path / "bin" / "bat"
+    bat.parent.mkdir()
+    monkeypatch.setenv("PATH", f"{bat.parent}:{os.environ['PATH']}")
+    for body, expected in (("echo bat 1.2.3", "# bat 1.2.3\n"), ("echo bat 1.3.0", "# bat 1.3.0\n"), ("exit 1", "")):
+        bat.write_text(f"#!/bin/sh\n{body}\n")
+        bat.chmod(0o755)
+        script = render(".chezmoiscripts/run_onchange_after_65-bat-cache.sh.tmpl", tmp_path)
+        assert expected in script
 
 
 THEMED = [
