@@ -92,6 +92,11 @@
           "default": false,
           "description": "Personal machines only: install-packages.py --skip-personal (passed on the work Mac) leaves it out."
         },
+        "server": {
+          "type": "string",
+          "enum": ["only", "skip"],
+          "description": "Arch server: 'only' installs it there and nowhere else, 'skip' leaves it out there. Omit to install it on both. install-packages.py --server selects the server's set."
+        },
         "arch": {
           "type": "array",
           "description": "CPU architectures this package supports. Defaults to all arches if omitted. Use ['x86_64'] to exclude from aarch64 (Asahi).",

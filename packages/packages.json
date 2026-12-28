@@ -4,7 +4,8 @@
         {
             "name": "awscli",
             "pacman": "aws-cli",
-            "dnf": "awscli2"
+            "dnf": "awscli2",
+            "server": "skip"
         },
         {
             "name": "blueutil",
@@ -20,7 +21,8 @@
             "platforms": [
                 "arch",
                 "fedora"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "coreutils",
@@ -30,13 +32,15 @@
         },
         {
             "name": "cowsay",
-            "personal": true
+            "personal": true,
+            "server": "skip"
         },
         {
             "name": "delve",
             "arch": [
                 "x86_64"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "eza"
@@ -49,7 +53,8 @@
             "platforms": [
                 "arch",
                 "fedora"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "fuzzel",
@@ -75,9 +80,6 @@
             "name": "git"
         },
         {
-            "name": "git-delta"
-        },
-        {
             "name": "gnupg",
             "dnf": "gnupg2"
         },
@@ -100,14 +102,16 @@
         },
         {
             "name": "hugo",
-            "personal": true
+            "personal": true,
+            "server": "skip"
         },
         {
             "name": "iwd",
             "platforms": [
                 "arch",
                 "fedora"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "keyd",
@@ -115,7 +119,8 @@
                 "arch",
                 "fedora"
             ],
-            "copr": "alternateved/keyd"
+            "copr": "alternateved/keyd",
+            "server": "skip"
         },
         {
             "name": "lua",
@@ -125,10 +130,12 @@
             "name": "ncdu"
         },
         {
-            "name": "nmap"
+            "name": "nmap",
+            "server": "skip"
         },
         {
-            "name": "openvpn"
+            "name": "openvpn",
+            "server": "skip"
         },
         {
             "name": "pass",
@@ -139,7 +146,8 @@
             "platforms": [
                 "arch",
                 "fedora"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "pinentry-mac",
@@ -150,7 +158,8 @@
         {
             "name": "pipx",
             "pacman": "python-pipx",
-            "dnf": "pipx"
+            "dnf": "pipx",
+            "server": "skip"
         },
         {
             "name": "rsync",
@@ -183,7 +192,8 @@
             "platforms": [
                 "arch",
                 "fedora"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "wireplumber",
@@ -266,6 +276,280 @@
             "platforms": [
                 "fedora"
             ]
+        },
+        {
+            "name": "amd-ucode",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "base",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "base-devel",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "bind",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "borg",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "brightnessctl",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "btrfs-progs",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "docker-buildx",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "docker-compose",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "dosfstools",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "efibootmgr",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "ethtool",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "grub",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "linux",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "linux-firmware-amdgpu",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "linux-firmware-mediatek",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "linux-firmware-realtek",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "logrotate",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "lsof",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "man-db",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "mesa",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "net-tools",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "networkmanager",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "nfs-utils",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "npm",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "openssh",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "plocate",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "postgresql-libs",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "sudo",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "tcpdump",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "tree",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "ttf-jetbrains-mono",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "unzip",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "usbutils",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "vim",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "wakeonlan",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "wireguard-tools",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "zsh",
+            "platforms": [
+                "arch"
+            ],
+            "server": "only"
+        },
+        {
+            "name": "mongodb-tools-bin",
+            "platforms": [
+                "arch"
+            ],
+            "aur": true,
+            "server": "only"
         }
     ],
     "apps": [
@@ -275,7 +559,8 @@
             "pacman": "1password",
             "dnf": "1password",
             "cask": true,
-            "aur": true
+            "aur": true,
+            "server": "skip"
         },
         {
             "name": "1password-cli",
@@ -307,7 +592,8 @@
             "platforms": [
                 "arch",
                 "fedora"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "greetd-tuigreet",
@@ -315,7 +601,8 @@
                 "arch",
                 "fedora"
             ],
-            "dnf": "tuigreet"
+            "dnf": "tuigreet",
+            "server": "skip"
         },
         {
             "name": "hyprland",
@@ -330,7 +617,8 @@
             "platforms": [
                 "arch",
                 "fedora"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "hyprlock",
@@ -346,7 +634,8 @@
                 "arch",
                 "fedora"
             ],
-            "copr": "lionheartp/Hyprland"
+            "copr": "lionheartp/Hyprland",
+            "server": "skip"
         },
         {
             "name": "stats",
@@ -365,7 +654,8 @@
             ],
             "arch": [
                 "x86_64"
-            ]
+            ],
+            "server": "skip"
         },
         {
             "name": "vesktop",
@@ -374,7 +664,8 @@
             "flatpak": "dev.vencord.Vesktop",
             "cask": true,
             "aur": true,
-            "personal": true
+            "personal": true,
+            "server": "skip"
         },
         {
             "name": "xquartz",

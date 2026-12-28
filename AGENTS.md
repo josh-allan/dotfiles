@@ -33,7 +33,7 @@ Templates check flags, never host names:
 |------|---------|
 | `work` / `opVault` | Work Mac; 1Password vault `Work` or `Personal` |
 | `asahi`, `sunshine`, `hyprHost` | Linux host variants (hypr `host.*` selection, system files) |
-| `server` | Arch server (`everythingcomputer`): group-writable umask. Its system files belong to the homelab repo (`mise run install-units` there) |
+| `server` | Arch server (`everythingcomputer`): group-writable umask, server package set. Its system files belong to the homelab repo (`mise run install-units` there) |
 | `linger` | Enable `loginctl enable-linger` |
 | `snapper` | Run `scripts/setup-snapper.sh`: snapper `root` and `home` configs, timers, package-transaction snapshots |
 | `oled` | OLED display: Wayle bar overlays windows (`wayle-autohide` hides it, started from `hosts/josh-desktop.lua`) |
@@ -93,8 +93,9 @@ Python runs on mise's pinned interpreter (`mise exec -- python3`), never the sys
 
 `packages/packages.json` holds `tools` and `apps`. Fields are documented in
 `packages/schema.json` (`platforms`, `brew`, `pacman`, `dnf`, `aur`, `copr`,
-`flatpak`, `cask`, `tap`, `arch`, `personal`). Entries marked `personal` are skipped on the
-`work` host (`install-packages.py --skip-personal`). A tool lives in `mise.toml` **or** `packages.json`,
+`flatpak`, `cask`, `tap`, `arch`, `personal`, `server`). Entries marked `personal` are skipped on the
+`work` host (`install-packages.py --skip-personal`). On the server (`--server`), `server: only`
+entries are added and `server: skip` entries left out. A tool lives in `mise.toml` **or** `packages.json`,
 never both (`tests/test_mise.py`). Edits rerun the packages script on the next apply.
 
 ---

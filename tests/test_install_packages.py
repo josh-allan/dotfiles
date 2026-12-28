@@ -1,4 +1,4 @@
-"""install-packages.py leaves packages marked personal off the work Mac."""
+"""install-packages.py leaves personal packages off the work Mac and picks the server's set."""
 
 import json
 import subprocess
@@ -44,3 +44,19 @@ def test_skip_personal(flags, expect_personal):
         assert personal <= planned
     else:
         assert not personal & planned
+
+
+@pytest.mark.parametrize("flags, server", [((), False), (("--server",), True)])
+def test_server_set(flags, server):
+    planned = _planned(*flags)
+    server_only = {"grub", "openssh", "linux-firmware-amdgpu", "docker-compose"}
+    skipped_on_server = {"steam", "greetd", "hyprpaper", "openvpn"}
+    # The emergency desktop is on both.
+    assert {"git", "docker", "hyprland", "ghostty", "fuzzel"} <= planned
+    assert server_only & planned == (server_only if server else set())
+    assert skipped_on_server & planned == (set() if server else skipped_on_server)
+
+
+def test_server_script_flag():
+    template = (_REPO_ROOT / "home/.chezmoiscripts/run_onchange_after_10-packages.sh.tmpl").read_text()
+    assert "{{ if .server }} --server{{ end }}" in template
