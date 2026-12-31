@@ -11,14 +11,28 @@ FLATPAK = ".var/app/dev.vencord.Vesktop/config/vesktop"
 
 
 def fake_home(tmp: Path, *roots: str) -> tuple[dict[str, str], Path]:
+    """Mirror chezmoi symlink mode: ~/.config/vesktop entries link into a repo checkout."""
     home = tmp / "home"
     src = home / ".config/vesktop"
-    (src / "settings").mkdir(parents=True)
+    repo = home / ".dotfiles/home/dot_config/vesktop"
+    for base in (src, repo):
+        (base / "settings").mkdir(parents=True)
     for name in ENTRIES:
-        (src / name).write_text("{}\n")
+        (repo / name).write_text("{}\n")
+        (src / name).symlink_to(repo / name)
     for root in roots:
         (home / root).mkdir(parents=True)
-    return {"HOME": str(home), "PATH": "/usr/bin:/bin"}, home
+    bin_dir = tmp / "bin"
+    bin_dir.mkdir()
+    flatpak = bin_dir / "flatpak"
+    flatpak.write_text(f'#!/bin/sh\necho "$*" >> {tmp / "flatpak.log"}\n')
+    flatpak.chmod(0o755)
+    return {"HOME": str(home), "PATH": f"{bin_dir}:/usr/bin:/bin"}, home
+
+
+def flatpak_calls(home: Path) -> list[str]:
+    log = home.parent / "flatpak.log"
+    return log.read_text().splitlines() if log.exists() else []
 
 
 def run(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -55,6 +69,21 @@ def test_backs_up_real_files_and_is_idempotent(tmp_path: Path) -> None:
     backups = [p for p in settings.iterdir() if ".bak." in p.name]
     assert [p.read_text() for p in backups] == ["old\n"]
     assert (settings / "settings.json").is_symlink()
+
+
+def test_grants_flatpak_access_to_link_targets(tmp_path: Path) -> None:
+    env, home = fake_home(tmp_path, FLATPAK)
+    assert run(env).returncode == 0
+    src, repo = home / ".config/vesktop", home / ".dotfiles/home/dot_config/vesktop"
+    assert flatpak_calls(home) == [
+        f"override --user --filesystem={src} --filesystem={repo} dev.vencord.Vesktop"
+    ]
+
+
+def test_no_flatpak_override_without_flatpak_root(tmp_path: Path) -> None:
+    env, home = fake_home(tmp_path, MAC)
+    assert run(env).returncode == 0
+    assert flatpak_calls(home) == []
 
 
 def test_fails_when_a_source_is_missing(tmp_path: Path) -> None:

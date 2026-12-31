@@ -31,6 +31,13 @@ CAGE_PID=$!
 # Wait for cage's new socket to appear (up to 15s)
 CAGE_SOCKET=""
 for _ in $(seq 1 60); do
+    # cage exits when its client does; steam -gamepadui exits at once if
+    # another Steam instance is already running and takes the command.
+    if ! kill -0 "${CAGE_PID}" 2>/dev/null; then
+        wait "${CAGE_PID}" && rc=0 || rc=$?
+        echo "cage-bpm: cage exited early (status ${rc}); is another Steam instance running?" >&2
+        exit 1
+    fi
     AFTER=$(ls "${RUNTIME_DIR}"/wayland-* 2>/dev/null | grep -v '\.lock$' || true)
     NEW=$(comm -13 <(echo "${BEFORE}" | sort) <(echo "${AFTER}" | sort) | head -1)
     if [ -n "${NEW}" ]; then
