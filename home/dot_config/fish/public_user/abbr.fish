@@ -31,4 +31,5 @@ abbr sc 'sudo systemctl'
 abbr sdn 'shutdown now'
 abbr sdr 'sudo reboot now'
 abbr top htop
+abbr v 'rexkit view' # markdown in a floating Rex pane
 abbr vim nvim
