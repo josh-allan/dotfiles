@@ -8,6 +8,8 @@ trusted_config_paths = ["~/.config/nvim", "~/.dotfiles"]
 python = "3.15"
 chezmoi = "latest"
 tree-sitter = "latest"
+# Required by `mise completion`; without it, fish tab-completion for mise errors out.
+usage = "latest"
 
 # Command-line tools used in every directory. Installing one with Homebrew as well gives
 # two versions; bat also needs a single one because its theme cache only loads in the
