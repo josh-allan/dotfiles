@@ -9,3 +9,9 @@ require("floats").setup()
 require("attention").setup()
 require("resize").setup()
 require("resume").setup()
+
+local ok, rexkit = pcall(require, "rexkit")
+if ok then
+	rexkit.setup()
+	rex.bind("leader/t", "rexkit_pin")
+end
